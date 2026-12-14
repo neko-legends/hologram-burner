@@ -49,6 +49,11 @@ class Grid:
     sectors: int = 12200000
     tracks: int = 576
     samples: int = 537
+    exposure: float = 1.0
+
+    def __post_init__(self):
+        if not 0 < self.exposure <= 1:
+            raise ValueError("Expected finite 0 < exposure <= 1")
 
     @property
     def T(self):
@@ -103,7 +108,8 @@ def response(grid, base, cell):
 def solve(grid, b, j, point, quadrant, target, reference):
     K, scale = reference
     # Invert permutation on the target instead of copying the full dictionary.
-    w = optics.fit(K, target[PERM[-int(quadrant)]].astype(float) * scale)
+    linear = target[PERM[-int(quadrant)]].astype(float) * grid.exposure
+    w = optics.fit(K, linear * scale)
     m = grid.model(b)
     bank = optics.carriers(point, EYES, m)
     rng = np.random.default_rng([grid.seed, grid.turn(b), int(j)])
@@ -131,7 +137,13 @@ def publish(path, data):
 def prepare(args):
     fit = json.loads(args.fit.read_text())["fit"]
     grid = Grid(
-        fit["u"], fit["v"], fit["bit_nm_assumed"], args.hand, args.seed, args.sectors
+        fit["u"],
+        fit["v"],
+        fit["bit_nm_assumed"],
+        args.hand,
+        args.seed,
+        args.sectors,
+        exposure=args.exposure,
     )
     if (
         not all(math.isfinite(x) and x > 0 for x in (grid.u, grid.v, grid.bit_nm))
@@ -141,7 +153,9 @@ def prepare(args):
     if args.jobs < 1 or args.seed < 0 or args.sectors <= 0 or args.sectors % 32:
         raise ValueError("Check jobs, seed and whole RUB sector count")
     first, count = (0, grid.count) if args.full else args.bands or (0, 0)
-    if not args.check and not (0 <= first < first + count <= grid.count):
+    if not (args.check or args.paired) and not (
+        0 <= first < first + count <= grid.count
+    ):
         raise ValueError(f"Expected a contiguous subset of {grid.count} bands")
     config = dict(version=1, **asdict(grid), first_turn=grid.turn(first), bands=count)
     cv.setNumThreads(1)
@@ -151,7 +165,7 @@ def prepare(args):
         "config": config,
         "first_index": first,
         "total_available": grid.count,
-        "mode": "check" if args.check else "plate",
+        "mode": "paired" if args.paired else "check" if args.check else "plate",
         "fit_sha256": sha(args.fit),
         "maps": {
             k: sha(args.maps / (k + ".png")) for k in ("color", "depth", "normal")
@@ -309,15 +323,30 @@ def main():
     parser.add_argument("--seed", type=int, default=123)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--sectors", type=int, default=12200000)
+    parser.add_argument(
+        "--exposure",
+        type=float,
+        default=1.0,
+        help="linear fit target multiplier (0 < E <= 1; default 1)",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--paired", action="store_true", help="fixed 1 vs 0.5 survey, no plate"
+    )
     mode.add_argument(
         "--check", action="store_true", help="selected full-model hogels, no plate"
     )
     mode.add_argument("--bands", type=int, nargs=2, metavar=("FIRST", "COUNT"))
     mode.add_argument("--full", action="store_true", help="all bands (multi-GB)")
     args = parser.parse_args()
+    if args.paired and args.exposure != 1:
+        parser.error("--paired fixes both exposures; omit --exposure")
     grid, art, config, first = prepare(args)
-    if args.check:
+    if args.paired:
+        from quartet.plate_field import survey
+
+        survey(args.out, grid, art, args.jobs)
+    elif args.check:
         from quartet.plate_check import check
 
         check(args.out, grid, art)

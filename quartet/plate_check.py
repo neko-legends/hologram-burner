@@ -9,9 +9,18 @@ from quartet.evaluate import PATCHES
 from quartet.plate import STRIP, TRAIN, VIEW, pack, publish, response, solve
 
 
-def replay(mask, point, m, scale):
-    freq, weights = optics.quadrature(point, VIEW[~TRAIN], m)
-    return optics.power(mask, np.linalg.norm(point), freq, m) @ weights / scale
+def replay(mask, point, m, scale, exposure=1.0, viewers=VIEW[~TRAIN]):
+    freq, weights = optics.quadrature(point, viewers, m)
+    return (
+        optics.power(mask, np.linalg.norm(point), freq, m) @ weights / scale / exposure
+    )
+
+
+def stored_mask(mask, grid):
+    packed = pack(mask, grid.handedness)
+    return np.unpackbits(packed, axis=-1, count=grid.samples)[
+        :, :: grid.handedness
+    ].reshape(mask.shape)
 
 
 def check(out, grid, art):
@@ -39,12 +48,9 @@ def check(out, grid, art):
             mask, scale = solve(
                 grid, b, j, point, quadrants[j], light[TRAIN, k], cache[cell]
             )
-            packed = pack(mask, grid.handedness)
-            mask = np.unpackbits(packed, axis=-1, count=grid.samples)[
-                :, :: grid.handedness
-            ].reshape(mask.shape)
+            mask = stored_mask(mask, grid)
             m = grid.model(b)
-            base = replay(mask, point, m, scale)
+            base = replay(mask, point, m, scale, grid.exposure)
             truth = light[~TRAIN, k]
 
             def rms(x):
@@ -56,13 +62,16 @@ def check(out, grid, art):
                 "xy": point.tolist(),
                 "held": len(truth),
                 "scale": scale,
+                "exposure": grid.exposure,
                 "flat_rmse": rms(light[TRAIN, k].mean() - truth),
                 "binary_rmse": rms(base - truth),
                 "target_mean": float(truth.mean()),
                 "binary_mean": float(base.mean()),
             }
             if k == 0 or name == "east_seam":
-                dense = replay(mask, point, replace(m, rays=2 * m.rays), scale)
+                dense = replay(
+                    mask, point, replace(m, rays=2 * m.rays), scale, grid.exposure
+                )
                 row.update(
                     double_ray_rmse=rms(dense - truth), ray_delta=rms(base - dense)
                 )

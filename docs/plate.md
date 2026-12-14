@@ -17,6 +17,31 @@ python -m pytest -q test_plate.py
 
 `design.json` records parameters and intended mark geometry in mm, +x right, +y up, +z toward viewer. `progress.json` lists completed rows. **Only `plate.json` publishes a plate** (v1, geometry, seed, sectors, `rows` with band index, tile count, SHA-256 of each whole `.npy`). No extrapolation outside the plate: LOW. With `T=bit_nm*1e-6` mm, absolute turns `q=(r/T-u)/v`, azimuth `handedness*2πq`. The full range rounds the 26–56 mm design area out to whole turns then whole 576-turn bands. Band b starts at `first_turn+576*b`; its mid-radius R sets `N=max(1,round(2πR/(537*5*T)))`. In `band-0000.npy` etc., C-order uint8 shape `(N,576,68)`, tile `floor(frac(q)*N)`, track `floor(q)-band_start`, sample `floor(frac(frac(q)*N)*537)` packed MSB first with seven zero tail bits. Sample order follows q, reversing the optics CCW columns for clockwise output. Each turn is partitioned into half-open tiles even across the +x seam. A downstream mapper must use actual spiral arc, not repeated nominal 5T steps.
 
+## Exposure and paired field protocol
+
+`--exposure E` (finite 0 < E ≤ 1, default 1) scales linear training targets before fitting, including marks, not the source, geometry or response bank. `design.json` config and `plate.json` record E; change it only in a new directory. `--check` records E and reports replay (including double rays and seam) divided by E in original target units, not a brightness prediction. No clipping or evaluation gain fit. Flat is the unscaled training mean.
+
+```sh
+python -m quartet.plate proof/maps summary.json proof/half --bands 83 1 --exposure .5 --jobs 6
+python -m quartet.plate proof/maps summary.json proof/half-check --check --exposure .5
+python -m quartet.plate proof/maps summary.json proof/paired --paired --jobs 6
+```
+
+Fixed before measurement: `--paired` uses base design E=1 and challenger E=0.5, same production bank, training splats, model, absolute tile seed (base 123), packing and oriented unpacking. `plan.json` records both arms before scoring. One uniform jitter per 4 mm square in ±8 mm of each layout center, NumPy default_rng(34512), x outer, y inner, DeepSeek/Claude/Gemini/GPT; nearest band then nearest tile. Common 64 distinct held checkerboard indices without replacement (81033), independent `Scene.targets` reprojection, 128 replay rays. `paired.json` retains every held value, tile RMSE and arms not beating flat (ties included); portrait RMSE pools all 16 × 64 squared residuals equally. No selection by brightness, coverage or error. Separate stress rows: four previously bright locations and the fixed GPT patch with both neighbors. These are not blind samples.
+
+Depth diagnostic: north (−6 mm) vs east (0 mm), tiles near ±1.1 mm on each axis about the on-axis projected star center. Report expected geometric span over held eyes, and change in positive-edge minus negative-edge luminance from negative to positive eye coordinates (zero-coordinate eyes excluded only from this contrast). Expect positive change for motion, zero for flat. Compare reprojection to actual binary replay, not a fitted depth or rendered playback. Sparse probes, rasterization, other-axis motion and optical noise can confound the sign.
+
+### Paired results (aligned maps and dense 20261213 simulation below)
+
+| Portrait, 16 tiles × 64 held eyes | Flat | E=1 | E=0.5 | Tiles not beating flat (1 / 0.5) |
+|---|---:|---:|---:|---:|
+| DeepSeek | .22394 | .13462 | .12736 | 1 / 1 |
+| Claude | .18971 | .19629 | .13879 | 4 / 3 |
+| Gemini | .17569 | .14136 | .12382 | 3 / 2 |
+| GPT | .22479 | .24130 | .17180 | 8 / 4 |
+
+Half exposure reduced pooled error on each portrait but **lost to flat on 10 of 64 tiles**. Both arms also lost on all four separate bright probes and all three fixed GPT probes (88:170–172); at 88:171 flat/full/half were .05704/.06815/.06999. For the same held eyes north's expected span was 1.668 mm on both axes; x/y contrast changes were .321/.314 target, .140/.183 full and .226/.190 half. East had zero expected span and target change, yet .032/.020 full and .030/.064 half. This is not a depth measurement. The table does not change the default or establish performance outside these locations and views.
+
 ## Design and approximations
 
 * The original 1920² maps at 16 px/mm retain their shading and −8…−1 mm relief. Three existing central four-point stars sit at −6 mm; east is flat. Fixed references at ±5.35 mm tangentially, north double cue to the left, circular rims, eight spokes ±16° from cardinals, ticks every 4 mm and bars 0.125/0.1875/0.25/0.375 mm wide are at z=0. Coordinates in the manifest are intended geometry before pixel rounding. Mark luminance 0.9 except retained rim colors. Bars use exact pixel widths; other stroke footprints follow OpenCV rasterization. The finest bars can fall between hogel centers. Nearest projected splats at each viewer, ties by last source index, holes black; single-surface maps cannot reveal hidden surfaces. The strip renderer sorts by depth once, discards sources beyond a perspective displacement bound, and z-buffers just queried pixels.
