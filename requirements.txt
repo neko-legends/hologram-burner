@@ -1,0 +1,6 @@
+# Tested with Python 3.13. FFmpeg and the optional .NET probe are separate.
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95
+pytest==9.2.0

@@ -5,11 +5,11 @@ The adapter in this directory is GPL-3.0-or-later, without warranty ([license](h
 From repo root, with a local checkout containing revision `8c29ae93d5a6785f5a754b7e3d4491d6cc2e4e1b` and .NET SDK 8:
 
 ```sh
-P=/mnt/scratch/kai-bd-ai-1213
-O=$P/output/recording
+# First run the quartet example, including `python -m quartet.evaluate proof`.
+O="$PWD/proof/recording"
 D=$HOME/.dotnet/dotnet
 bash tools/reference/build.sh "$HOME/git/DiscImageStudio" "$O" "$D"
-$P/.venv/bin/python -m hologram.recording "$P/aligned/check-deepseek/experiment.npz" "$D" "$O/probe/Probe.dll"
+python -m hologram.recording proof/check-deepseek/experiment.npz "$D" "$O/probe/Probe.dll"
 ```
 
 Each build makes a fresh disposable `build.*` under O; the project takes an absolute `EncodingDir` property. Delete the disposable tree when no longer needed. `Probe.dll PSN [frame ...]` reads exactly one 65536-byte payload from stdin. Decimal first PSN only returns the LDC bytes on stdout; adding frame numbers returns JSON with intermediate data, selected frame diagnostics and the full-unit levels hash. Use via the Python caller, which pipes these in memory and prints metrics only. No device or image output.

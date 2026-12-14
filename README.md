@@ -1,22 +1,40 @@
-# NEKO HOLOGRAM — scalar light-field lab
+# Hologram Burner — Neko light-field lab
 
 Independent Python implementation based on the mathematics at <https://cartelet0423.github.io/BD_Full_Parallax/> (§§9–20). Local simulation and in-memory test vectors only. No device path, disc image, encoded stream export or manufacturing calibration. The supplied nine-point calibration has large gaps. **All results below are simulated, not measured.**
 
-## Reproduce
+## Quick start
 
-Run from this checkout with Python, NumPy, SciPy, OpenCV, Pillow and pytest. Commands below use the supplied environment. `--preview` reduces angular, spectral, carrier and aperture sampling; it is a fast plumbing check, **not** equivalent to the default design. Omit `--maps` for the built-in stepped checker.
+This prototype does **not** burn discs. The [quartet example](quartet/README.md) uses color, depth and normal maps to lay out four portraits and preview geometric parallax. The optical solver independently tests small regions in monochrome. See the [recording probe](tools/reference/README.md) for the separate Blu-ray encoding experiment.
+
+<img src="examples/quartet/layout.webp" width="420" alt="Four chibi portraits arranged around the disc hub, color layout only">
+
+Artwork adapted from [Manny / ningfangtianwai-pixel, AI Girls 3D](https://github.com/ningfangtianwai-pixel/ai-girls-3d) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); new poses, expressions, maps and composition. Not an optical replay.
+
+From the checkout root, with Python 3.13:
 
 ```sh
-P=/mnt/scratch/kai-bd-ai-1213
-$P/.venv/bin/python -m pytest -q
-$P/.venv/bin/python -m hologram --preview --out $P/output/astra/synthetic
-OPENBLAS_NUM_THREADS=1 $P/.venv/bin/python -m hologram --side 3 --out $P/output/astra/synthetic-full
-OPENBLAS_NUM_THREADS=1 $P/.venv/bin/python -m hologram --maps $P/output/maps --center 40 0 --side 3 --out $P/output/astra/maps-full
-$P/.venv/bin/python -m hologram.check $P/output/astra/synthetic-full
-$P/.venv/bin/python -m hologram.check $P/output/astra/maps-full
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m quartet.layout examples/quartet proof
+python -m quartet.relief proof/maps proof
 ```
 
-Observed in that order (pytest timing varies):
+## Reproduce the optical experiments
+
+Run in the activated environment after the quick start. `--preview` reduces angular, spectral, carrier and aperture sampling; it is a fast plumbing check, **not** equivalent to the default design. Omit `--maps` for the built-in stepped checker.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python -m hologram --preview --out proof/synthetic
+python -m hologram --side 3 --out proof/synthetic-full
+python -m hologram --maps proof/maps --center 40 0 --side 3 --out proof/maps-full
+python -m hologram.check proof/synthetic-full
+python -m hologram.check proof/maps-full
+```
+
+Initial optics milestone measurements (the test suite has since expanded; newer input registration can change the map results):
 
 ```text
 .............                                                            [100%]
@@ -36,7 +54,7 @@ half wavelength step held RMS change: 0.01164431
 double ray pairs held RMS change: 0.07762942
 ```
 
-Errors use all held-out views and all patch hogels, in unclipped target luminance units. No held-out fitting or post-hoc gain. The full simulations beat a constant training-mean baseline here, not a guarantee elsewhere. `check` replays only the center mask for the RMS changes, holding its scale fixed; source/pupil integration is especially **not converged**. Increase `--rays`, `--waves`, `--pad` and repeat before drawing quantitative conclusions. Training and evaluation share illumination samples, but not pupil centers. At `--maps $P/output/maps --preview --center 25 -20 --side 5` the held binary RMSE was 0.66763181 (mean 0.07182721 vs target 0.62070153): sparse sampling can badly miss off-axis energy.
+Errors use all held-out views and all patch hogels, in unclipped target luminance units. No held-out fitting or post-hoc gain. The full simulations beat a constant training-mean baseline here, not a guarantee elsewhere. `check` replays only the center mask for the RMS changes, holding its scale fixed; source/pupil integration is especially **not converged**. Increase `--rays`, `--waves`, `--pad` and repeat before drawing quantitative conclusions. Training and evaluation share illumination samples, but not pupil centers. At `--maps proof/maps --preview --center 25 -20 --side 5` the held binary RMSE was 0.66763181 (mean 0.07182721 vs target 0.62070153): sparse sampling can badly miss off-axis energy.
 
 `run.json` records options/model/metrics. `experiment.npz` contains `points` (global xy mm), `eyes` (xyz mm), `train` (boolean), `coverage`, `target`, `solved`, `replay` (view × hogel), per-hogel `scale`, `weights` and `masks` (hogel × band × track × tangential sample). `mask.png` is a lossless binary mosaic, not marks. `target.png`, `solved.png`, `replay.png` tile the patch for each angle from negative to positive x across columns and negative to positive y down rows; display only, clipped linear [0,1], nearest enlarged. Patch columns follow the center tangent CCW; rows go radially inward. Mask rows inside a hogel follow increasing track radius. `--center X Y` is in mm, `--side` counts adjacent hogels, `--field X Y` gives angular half-widths in degrees. See `python -m hologram --help`.
 
