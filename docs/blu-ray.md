@@ -1,0 +1,105 @@
+# Blu-ray: calibration, simulation and physical tests
+
+**The only physical BD image described here that we have actually recorded is a calibration target.** There is no command in this repository to make a full-disc, full-parallax AI-chan image yet. Do not burn a preview, a data DVD image, an `.npz`, a mask mosaic, an earlier calibration ISO or a normal filesystem containing those files in its place.
+
+## What each stage proves
+
+| Stage | What is checked | Still unknown |
+|---|---|---|
+| [Color layout and depth proof](build.md) | Four portraits, occlusion and two-axis geometric parallax | Actual brightness, colors, blur and contrast |
+| Binary optical simulation | Local grating masks tested with a Fourier calculation on held-out angles | Physical marks, full-area continuity and measured efficiency |
+| [Recording-unit probe](../tools/reference/README.md) | Whether specific source bits survive an external reference encoder | Whether their physical spectra are distinguishable through a drive, media and light source |
+| Spiral calibration | Where sectors are likely to land | Accuracy outside sampled intervals and across a different batch |
+| Physical test | Requires a real image and a near/far or tilt comparison | No such result exists for this quartet yet |
+
+The [published full-parallax method](https://cartelet0423.github.io/BD_Full_Parallax/) uses small directional patches called hogels. The design example uses 537 tangential samples at 5T and four bands of 144 tracks per hogel. `T` is a channel bit length, not a sector size. A binary envelope is **not** a mark stream. The writer accepts 2,048-byte user sectors, grouped in 32-sector recording units. EDC, scrambling, parity, interleaving, BIS, DC control, 17PP and synchronization constrain what can be written. Full-color reproduction is a different problem from angular luminance.
+
+## Prepare a new batch (external tools, Linux)
+
+Use the [Python setup](build.md) and [disc-probe checkout and environment](dvd.md#tools-and-working-folder-linux). Use a **separate BD working folder**. Allow room for a 25 GB image plus test output and any working copies. Keep the original calibration disc: another artwork design does not automatically require another calibration burn. Recheck after changing writer, media batch, recording mode, firmware, speed or bridge.
+
+```bash
+mkdir -p "$HOME/optical-lab/bd/iso"
+cd "$HOME/optical-lab/bd"
+lsblk -S -o NAME,TYPE,VENDOR,MODEL,REV,TRAN
+DRIVE=/dev/sr0   # replace with the verified optical device
+python -m discprobe info --drive "$DRIVE"
+dvd+rw-mediainfo "$DRIVE"
+python -m discprobe calibdisc --help
+python -m discprobe geo --help
+```
+
+Record the vendor, firmware, media ID and spindle, profile, available write speeds, start LBA and writable capacity. This lab's target is a **blank, single-layer BD-R SRM**, empty session, start and next writable address 0. Do not generalize it to BD-RE, formatted/spared media, BD-R RRM or multilayer discs. If the drive is busy, mounted, has an unknown layout, or reports a smaller capacity than expected, stop. Never erase an unexpected disc.
+
+### File generation only
+
+For a *new* measurement disc, use the external tool's `calibdisc`. Example dimensions for our 12,219,392-sector blanks leave 19,392 sectors unused. Confirm the actual blank and required lead-out first. `--split` draws two half-fields for reading twist; without it the pattern is rings and a radial line. Do not expect a picture on either. These are not the same as a DVD grid. Nominal starting geometry is not a measured preset. Record any custom `--r0-mm` and `--pitch-um` values with the image.
+
+```bash
+python -m discprobe calibdisc --split --sectors 12200000 \
+  --output iso/bd-split.iso --preview iso/bd-split.png
+python - iso/bd-split.iso <<'PY'
+from pathlib import Path
+import json, sys
+p = Path(sys.argv[1])
+m = json.loads(p.with_suffix('.image.json').read_text())
+if (m.get('kind') != 'blu-ray-calibration' or not m.get('split') or
+    m.get('media') != 'bd' or m.get('first_lba') != 0 or
+    m.get('total_sectors') != 12_200_000 or p.stat().st_size != 12_200_000 * 2048):
+    raise SystemExit('STOP: calibration file/manifest mismatch')
+print('Split calibration image size OK; not a content or drive verification')
+PY
+sha256sum iso/bd-split.iso
+```
+
+Review the image and manifest and retain a trusted digest. Our example is 24,985,600,000 bytes. `calibdisc` does not provide the DVD picture path's sampling record here. Do not rename a DVD verification record or treat file size alone as approval.
+
+### Physical write — calibration only, irreversible
+
+Only after the operator approves this exact calibration target and fresh blank, repeat the drive checks immediately. Use a supported speed. Do not proceed if the bridge resets, the media has changed, or the writer cannot preserve the unspared layout. Start a persistent log, keep power connected and do not touch the tray until the writer stops. The following is a **manual example for an unformatted BD-R SRM** with `growisofs` 7.1. Its `spare:none` setting prevents automatic spare-area formatting on a blank BD-R; it does not undo existing formatting or prove physical positioning. Do not remove it, add any overburn override, or apply this command to another medium.
+
+```bash
+set -o pipefail
+: "${DRIVE:?Select and verify the burner first}"
+dvd+rw-mediainfo "$DRIVE"
+# STOP here and review. Run only the following line after approval.
+growisofs -dvd-compat -speed=6 -use-the-force-luke=spare:none -Z "$DRIVE=$PWD/iso/bd-split.iso" 2>&1 | tee bd-calibration-write.log
+```
+
+This writes the pre-mastered **image directly**, not a filesystem containing it. The pinned disc-probe `burn` and `image` subcommands advertise DVD and CD only; `calibdisc` and `geo --media bd` are separate features. Check your installed CLI rather than assuming a later manual applies. See the [growisofs 7.1 source archive](https://deb.debian.org/debian/pool/main/d/dvd+rw-tools/dvd+rw-tools_7.1.orig.tar.gz), `growisofs.c` option handling and `growisofs_mmc.cpp` BD formatting path.
+
+After the drive becomes ready, run `dvd+rw-mediainfo "$DRIVE"` again. Confirm both session and disc complete, track starts at zero and recorded size matches the ISO. Read back and compare against the intended bytes where readable. An unexpected reset, short length or unreadable sample is an unresolved result, not permission to retry the burn. A completed session and matching data still do not prove visible diffraction.
+
+## Remeasure an existing calibration disc — read only
+
+**Put the recorded calibration disc in the same drive, not a blank.** Use the same activated environment and `DRIVE` variable as above. First inspect the profile and recorded length. Do not run timing on a blank. For a 12,200,000-sector recorded test the last LBA is 12,199,999. The following example requests a wider range up to one 32-sector unit short of the end. Adjust to your actual readable area. The 48 targets and 48 repetitions are a suggested denser pass, not a guarantee of coverage. Save as a new run, not over the old measurements.
+
+```bash
+dvd+rw-mediainfo "$DRIVE"
+python -m discprobe geo --drive "$DRIVE" --media bd --speed 2x \
+  --bd-zones 25 --ranges 0-12199968 --max-targets 48 --reps 48 --out results
+python -m discprobe results geo
+```
+
+The drive may take time to settle. For a no-device parser and workflow check, substitute `--sim cav` for `--drive "$DRIVE"` and use `--out simulated`. Never use that fit on hardware.
+
+- **CAV:** rotation period is nearly constant. The pinned CLI switches to the angular method automatically using 32-sector reads. `--bd-zones 25` does **not** mean 25 angular measurements; `--max-targets` controls the angular ladder. Check the reported measured intervals, not only the end points.
+- **CLV:** period varies with radius. Track pitch, inner radius and timing offset are not independently established by a single timing curve. Use the split-edge or ring/line observation and the [external calibration manual](https://github.com/Ashley-QwQ/disc-probe/blob/475ff9b7f4fe80e1bcad518705925a10cfa17517/docs/MANUAL.en.md) to resolve scale. Never apply a formatted-disc spare-area correction blindly. A clock angle from the radial-line design is **not** a split-arm measurement.
+- **Mixed/unstable rotation or rejected coverage:** stop and investigate. A summary with `target_reached` can still be unusable for an export. Read `failure.json`, `fit.coverage.measured_intervals_mm`, `fit.state_check`, noise and speed warnings. Keep the raw data. Do not merge gaps, alter sample records or force an export. Use another read pass to improve coverage, not another blank.
+
+## Separate check: a conventional BD picture or grid
+
+A single-view test is useful for registration and contrast, but is **not** a full-parallax result. With accepted geometry, use `python -m discprobe disexport --help` and the pinned [BD preset instructions](https://github.com/Ashley-QwQ/disc-probe/blob/475ff9b7f4fe80e1bcad518705925a10cfa17517/docs/MANUAL.en.md). Supply the actual blank capacity for the spiral, the separately justified usable-sector limit for recording, and the exact measured run. Do not pull back a spare area on an already unspared source. Do not reuse another drive's twist, install a rejected preset, or export through a coverage error.
+
+[Disc Image Studio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/blob/8c29ae93d5a6785f5a754b7e3d4491d6cc2e4e1b/docs/README.en.md) supports conventional single-layer BD designs. Choose Blu-ray, check the imported scale and first data radius, place a high-contrast test grid with an orientation marker in the validated area, and inspect the export preview. Preserve the expected grid and compare inner, middle and outer spokes on the physical disc under a small, fixed light. A wrong angle or invisible pattern requires diagnosis before any further write. This is a separate artifact and a separate decision to use a blank.
+
+## What remains before a quartet burn
+
+Our exploratory LG BH12NS30 / VERBAT-IMe run fit 23.98550 mm and 0.319717 µm assuming T = 74.5 nm. Nine angular points left an **11.759 mm unsampled gap**, an inconclusive state check and no grid-validated speed. The example layout occupies roughly 26.52–55.78 mm. These values are inputs for experiments, **not a burn preset**.
+
+1. Validate placement over the active area with the same calibration disc. If a new grid or contrast coupon is needed, specify that separate experiment and get its own approval.
+2. Establish a HIGH/LOW pattern pair with measured optical contrast. The one-strip probe showed source-bit agreement but did not prove useful contrast. Validate known carriers in both axes, with a fixed source and camera and no glare.
+3. Check held-out angular response, registration, source/pupil sampling convergence and false depth on flat controls. The example design uses a 3 mm emitter about 109.7 mm above the axis and a 4 mm pupil 530 mm away. This is not a promise of what a handheld flash will show.
+4. Implement seamless spiral coverage, predicted physical channel response, valid full-sector conversion and independent decoding, including boundaries and redundancy. Confirm sector count, first/last LBA, closure margin, file digest, and mapping. Only then is a physical artwork experiment meaningful.
+
+No command in this repository currently completes step 4. A normal data-disc burn of these pictures will only store files; it cannot substitute for the optical experiment.

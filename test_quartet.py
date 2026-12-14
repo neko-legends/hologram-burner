@@ -1,8 +1,35 @@
+import sys
+
 import numpy as np
 import pytest
 
+from quartet import relief
 from quartet.evaluate import compare
 from quartet.relief import project
+
+
+def test_invalid_font_fails_before_encoding(tmp_path, monkeypatch):
+    for name in ("color", "normal"):
+        relief.Image.new("RGB", (32, 32)).save(tmp_path / (name + ".png"))
+    relief.Image.fromarray(np.ones((32, 32), np.uint16)).save(tmp_path / "depth.png")
+    monkeypatch.setattr(
+        relief.subprocess, "Popen", lambda *a, **kw: pytest.fail("started ffmpeg")
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "relief",
+            str(tmp_path),
+            str(tmp_path),
+            "--video",
+            "--font",
+            str(tmp_path / "missing.ttf"),
+        ],
+    )
+    with pytest.raises(SystemExit) as err:
+        relief.main()
+    assert err.value.code == 2
 
 
 def test_depth_is_not_brightness():

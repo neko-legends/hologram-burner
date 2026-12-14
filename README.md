@@ -2,6 +2,16 @@
 
 Independent Python implementation based on the mathematics at <https://cartelet0423.github.io/BD_Full_Parallax/> (§§9–20). Local simulation and in-memory test vectors only. No device path, disc image, encoded stream export or manufacturing calibration. The supplied nine-point calibration has large gaps. **All results below are simulated, not measured.**
 
+## Start here
+
+| Goal | Guide | Equipment |
+|---|---|---|
+| Build the software, preview your own artwork, run the optical tests and optional recording probe | [Build and verify](docs/build.md) | Computer only |
+| Calibrate a DVD, generate a grid, then make a visible data-side picture | [DVD workflow](docs/dvd.md) | External disc-probe checkout, DVD writer and matching blanks |
+| Understand BD-R calibration, measure an existing calibration disc and check what still blocks full parallax | [Blu-ray workflow](docs/blu-ray.md) | BD writer for physical work; no drive needed for simulation |
+
+**Do not run the hardware sections as a batch script.** A DVD picture, a BD-R calibration target and a full-parallax optical recording are different outputs. Only the external tools in the media guides perform physical writes.
+
 ## Quick start
 
 This prototype does **not** burn discs. The [quartet example](quartet/README.md) uses color, depth and normal maps to lay out four portraits and preview geometric parallax. The optical solver independently tests small regions in monochrome. See the [recording probe](tools/reference/README.md) for the separate Blu-ray encoding experiment.

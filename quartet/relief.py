@@ -130,7 +130,9 @@ def main():
     p.add_argument("maps", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--video", action="store_true")
-    p.add_argument("--font", default="DejaVuSans.ttf")
+    p.add_argument(
+        "--font", help="Optional TrueType font (default: Pillow's built-in font)"
+    )
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cv.setNumThreads(2)
@@ -142,6 +144,16 @@ def main():
     size = 900
     fps = 24
     duration = 16
+    # Resolve fonts before starting ffmpeg so a bad path cannot truncate a prior video.
+    try:
+        fonts = [
+            ImageFont.truetype(args.font, size)
+            if args.font
+            else ImageFont.load_default(size=size)
+            for size in (32, 24, 22)
+        ]
+    except OSError as exc:
+        p.error(f"Cannot load --font {args.font}: {exc}")
     ff = subprocess.Popen(
         [
             "ffmpeg",
@@ -182,7 +194,6 @@ def main():
         (0, 0, "AI-CHAN QUARTET"),
     ]
     colors = ["#d4daef", "#8ed9fa", "#ffc59e", "#d2b5ff", "#f9f7ff", "#d4daef"]
-    fonts = [ImageFont.truetype(args.font, i) for i in (32, 24, 22)]
     for f in range(fps * duration):
         t = f / fps
         i = np.searchsorted([2, 5, 8, 11, 14], t, side="right")
@@ -214,7 +225,8 @@ def main():
         )
         ff.stdin.write(out.tobytes())
     ff.stdin.close()
-    assert ff.wait() == 0
+    if ff.wait() != 0:
+        raise SystemExit(f"ffmpeg failed with exit code {ff.returncode}")
 
 
 if __name__ == "__main__":
