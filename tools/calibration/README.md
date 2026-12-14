@@ -10,8 +10,10 @@ at `/mnt/scratch/kai-bd-calibration-20261213/bd-calib-verbat-ime-split.{iso,imag
 
 ## Offline acceptance (from this repository root)
 
+Run this standalone fixture explicitly. It needs the local 25 GB capture and is not part of the portable pytest suite.
+
 ```sh
-/mnt/scratch/kai-bd-ai-1213/.venv/bin/python -B tools/calibration/test_split.py
+/mnt/scratch/kai-bd-ai-1213/.venv/bin/python -B tools/calibration/check_split.py
 ```
 
 Uses `/mnt/scratch/kai-print-1214/geometry` for temporary files. Reads the whole ISO for SHA-256.
