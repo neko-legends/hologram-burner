@@ -1,6 +1,6 @@
 # Hologram Burner — Neko light-field lab
 
-**Experimental Blu-ray light-field lab.** The first AI-chan Quartet BD-R was recorded and readable, but **failed the optical test**: blurry portraits and no visible parallax. [What failed and what to test next](docs/blu-ray.md#quartet-01-physical-result). Do not repeat this master expecting 3D.
+**Experimental Blu-ray light-field lab.** The first AI-chan Quartet BD-R was recorded and readable, but **failed the optical test**: blurry portraits and no visible parallax. The [Compass 02 diagnostic](docs/blu-ray.md#compass-02-physical-result) also failed to demonstrate switching: strokes from opposite views were visible together. [Test requirements before more artwork](docs/blu-ray.md#before-another-artwork-experiment). Do not repeat either master expecting 3D.
 
 ## Dual-purpose first print
 

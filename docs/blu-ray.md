@@ -124,6 +124,16 @@ A single-view test is useful for registration and contrast, but is **not** a ful
 
 **Gap in the experiment:** we tested the [encoder](spectrum.md) and [binary masks](plate.md) separately. We did not establish that the writer and recording layer turn those patterns into directional light. The first-print model treats the tracks within each subaperture as coherent, without a calibrated mark-edge response, encoded background or partial-coherence term. See [§14](https://cartelet0423.github.io/BD_Full_Parallax/#s14) and [§20](https://cartelet0423.github.io/BD_Full_Parallax/#s20). A transition-density peak alone is not a measured diffraction order.
 
+## Compass 02 physical result
+
+2026-12-14, LG BH12NS30 / VERBAT-IMe BD-R. [Directional layout](compass.md) with [four source pairs](compass-channel.md), revision `7134669`. Master SHA-256 `fa91cb40892dcc5f5c73441808d6fe45904d855e5edeeca28cbec2d07ff62018`. Track 1 contained 12,200,000 sectors. Readback matched 58/58 sampled sectors with no reported remapping. That does not establish what light the recording directs to the eye.
+
+**Negative optical result.** The viewer reported no holographic effect. In the supplied photograph, the large fixed L and up arrow are readable. In a rotated crop of the left quarter, the separate letter box shows the L foot together with the R bowl and leg, and the arrow box shows both heads. The cube is faint. No independent horizontal or vertical switch or stereo depth was demonstrated. One photograph cannot establish an angular response curve or select a winning source pair.
+
+**Equal density did not hide the symbols.** Each switch aperture contains exactly half HIGH cells. But in the packed design, the shuffled background changes between neighboring along-track samples about 50% of the time, compared with about 5.5% for letter strokes and 11.6% for arrow strokes. These are medians over the respective blank and lit tiles in the third quarter, computed on 537 unpacked samples per row with no wrap or padding. Plotting that rate alone reproduces the combined shapes. It is a possible static cue, not a reading of physical marks or proof of the cause. Suppressing that cue cannot by itself recover directional diffraction.
+
+**Offline revision only.** The [detuned background experiment](stealth.md) changes only the blank tiles in the two switch boxes. On all 5,949 tiles in the third quarter’s two boxes, the 1,561 lit tiles remained byte-identical; the new blank medians were 5.43% and 11.56%. The intended views still separate in a coherent mask simulation. If tracks act independently, the separation disappears. This is not a correction to the recorded disc, a change to the historical generator or clearance to write another disc.
+
 ## Before another artwork experiment
 
 Follow the author's [small experiments first](https://cartelet0423.github.io/BD_Full_Parallax/#reproduce). Test along-track and cross-track gratings separately against equal-density scrambled controls. Then try two high-contrast symbols selected by horizontal motion and a separate pair selected by vertical motion. Keep a flat control in frame. Require repeatable independent changes of **which symbol is visible**, not just rainbow or brightness changes. A reduced-depth or 2D image is not a pass.
