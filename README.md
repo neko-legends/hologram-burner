@@ -1,6 +1,18 @@
 # Hologram Burner — Neko light-field lab
 
-Independent Python implementation based on the mathematics at <https://cartelet0423.github.io/BD_Full_Parallax/> (§§9–20). Local simulation and in-memory test vectors only. No device path, disc image, encoded stream export or manufacturing calibration. The supplied nine-point calibration has large gaps. **All results below are simulated, not measured.**
+**Design a light-field image for Blu-ray and test how it changes as you move.** This Python lab simulates small optical patches and checks recording patterns in software. It does not yet export a burn-ready hologram.
+
+## Dual-purpose first print
+
+What if the first artwork you put on a disc could also tell you how to improve the next one?
+
+In the **AI-chan Quartet** concept, the portraits are the keepsake and the celestial border is the test chart. Look for a bend in a spoke, the finest bar you can still distinguish, and a star that moves against two fixed dots as you shift your viewpoint.
+
+![Proposed quartet disc with alignment spokes, graduated contrast bars and stars between fixed reference dots](examples/quartet/first-print.webp)
+
+[How to read the marks](docs/blu-ray.md#dual-purpose-first-print) · [Reproduce the artwork](quartet/README.md)
+
+**Design study, not a physical result.** This is the first *artwork* disc after calibration, not a way to skip calibration. The current preview generates the portraits and decorative rings, not the diagnostic overlay or encoded test patterns. The simulation follows the [BD Full Parallax method](https://cartelet0423.github.io/BD_Full_Parallax/) (§§9–20).
 
 ## Start here
 
@@ -16,7 +28,7 @@ Independent Python implementation based on the mathematics at <https://cartelet0
 
 This prototype does **not** burn discs. The [quartet example](quartet/README.md) uses color, depth and normal maps to lay out four portraits and preview geometric parallax. The optical solver independently tests small regions in monochrome. See the [recording probe](tools/reference/README.md) for the separate Blu-ray encoding experiment.
 
-<img src="examples/quartet/layout.webp" width="420" alt="Four chibi portraits arranged around the disc hub, color layout only">
+[View the current color layout without the proposed test marks](examples/quartet/layout.webp)
 
 Artwork adapted from [Manny / ningfangtianwai-pixel, AI Girls 3D](https://github.com/ningfangtianwai-pixel/ai-girls-3d) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); new poses, expressions, maps and composition. Not an optical replay.
 

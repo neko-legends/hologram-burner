@@ -87,6 +87,20 @@ The drive may take time to settle. For a no-device parser and workflow check, su
 - **CLV:** period varies with radius. Track pitch, inner radius and timing offset are not independently established by a single timing curve. Use the split-edge or ring/line observation and the [external calibration manual](https://github.com/Ashley-QwQ/disc-probe/blob/475ff9b7f4fe80e1bcad518705925a10cfa17517/docs/MANUAL.en.md) to resolve scale. Never apply a formatted-disc spare-area correction blindly. A clock angle from the radial-line design is **not** a split-arm measurement.
 - **Mixed/unstable rotation or rejected coverage:** stop and investigate. A summary with `target_reached` can still be unusable for an export. Read `failure.json`, `fit.coverage.measured_intervals_mm`, `fit.state_check`, noise and speed warnings. Keep the raw data. Do not merge gaps, alter sample records or force an export. Use another read pass to improve coverage, not another blank.
 
+## Dual-purpose first print
+
+**Proposed experiment:** put known test features in the margins of the first artwork disc. The aim is to keep something worth looking at even if the test reveals a problem. The [illustrated concept](../examples/quartet/first-print.webp) is a mockup, not an image to write to a drive. The existing layout generator does not encode these controls.
+
+| Design element | What to look for | What it could tell you |
+|---|---|---|
+| Rings and eight straight spokes | With the two orientation dots just left of 12 o’clock, compare where each spoke crosses the inner and outer rings. | A consistent bend suggests angular drift. Check camera perspective and centering before attributing it to the spiral. |
+| Graduated bars near the hub and rim | Under the same light, record the narrowest bar that stays distinct at each position. | Vanishing thin bars suggest a contrast or resolution limit. A missing band across several marks also warrants read-back checks. |
+| Stars between fixed dots | With the disc and source fixed, move the camera left/right, then up/down. Track the star **relative to the dots**, not the whole frame. | A star encoded at a different depth should show relative motion. A brightness change alone is not parallax. |
+
+For a meaningful experiment, the dots, spokes and bars must stay in the disc plane. Save their intended positions and the stars’ intended depths before encoding. Keep framing, exposure and illumination comparable between shots. A useful control is one star at the same depth as its dots. If that star also appears to move, investigate camera alignment before trusting the others.
+
+A combined print could save a blank **after** geometry and optical contrast are understood. It cannot replace the measurement disc, isolate every source of error, or establish full-disc performance. Use a dedicated grid or a single-carrier test when the failure is still ambiguous.
+
 ## Separate check: a conventional BD picture or grid
 
 A single-view test is useful for registration and contrast, but is **not** a full-parallax result. With accepted geometry, use `python -m discprobe disexport --help` and the pinned [BD preset instructions](https://github.com/Ashley-QwQ/disc-probe/blob/475ff9b7f4fe80e1bcad518705925a10cfa17517/docs/MANUAL.en.md). Supply the actual blank capacity for the spiral, the separately justified usable-sector limit for recording, and the exact measured run. Do not pull back a spare area on an already unspared source. Do not reuse another drive's twist, install a rejected preset, or export through a coverage error.
