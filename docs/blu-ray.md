@@ -70,6 +70,15 @@ This writes the pre-mastered **image directly**, not a filesystem containing it.
 
 After the drive becomes ready, run `dvd+rw-mediainfo "$DRIVE"` again. Confirm both session and disc complete, track starts at zero and recorded size matches the ISO. Read back and compare against the intended bytes where readable. An unexpected reset, short length or unreadable sample is an unresolved result, not permission to retry the burn. A completed session and matching data still do not prove visible diffraction.
 
+### Hardware-verified unspared SRM layout (`tools/burn/bd_burn.py`)
+
+Verified read-only on our HL-DT-ST BD-RE BH12NS30 (`rev 1.00`) + `growisofs 7.1` after burning Calibration #1 (`VERBAT-IMe`, `12,200,000` sectors with `-use-the-force-luke=spare:none -dvd-compat -speed=6`):
+
+- SCSI `READ DISC STRUCTURE` Format `0x08` (DDS) confirmed **`LBA 0 PSN = 0x100000`**, `Last User LBA = 12,219,391`, `ISA0 = 0`, `OSA = 0`, `ISA1 = 0`, and `defect_list_psn = 0`.
+- Format `0x09` (DFL) and `0x0A` (Spare) were empty (`0` remapped clusters), and sampled read-back across LBA `0..12,199,999` matched bit-for-bit.
+- Binary inspection of `/usr/bin/growisofs 7.1` confirmed `CD001` ISO 9660 checks apply only to `-M` / multi-session appends (`seek != 0`), so raw non-ISO9660 `hologram.master` images (`user.bin`) stream directly via `-Z /dev/sr0=<file>` (`builtin_dd obs=32k`).
+- Use [`tools/burn/bd_burn.py`](../tools/burn/README.md) for fail-closed `preflight`, `burn --yes-write`, and post-burn `verify-disc` checks.
+
 ## Remeasure an existing calibration disc — read only
 
 **Put the recorded calibration disc in the same drive, not a blank.** Use the same activated environment and `DRIVE` variable as above. First inspect the profile and recorded length. Do not run timing on a blank. For a 12,200,000-sector recorded test the last LBA is 12,199,999. The following example requests a wider range up to one 32-sector unit short of the end. Adjust to your actual readable area. The 48 targets and 48 repetitions are a suggested denser pass, not a guarantee of coverage. Save as a new run, not over the old measurements.
