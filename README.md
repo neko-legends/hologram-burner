@@ -1,6 +1,6 @@
 # Hologram Burner — Neko light-field lab
 
-**Design a light-field image for Blu-ray and test how it changes as you move.** This Python lab simulates small optical patches and checks recording patterns in software. It does not yet export a burn-ready hologram.
+**Experimental Blu-ray light-field lab.** The first AI-chan Quartet BD-R was recorded and readable, but **failed the optical test**: blurry portraits and no visible parallax. [What failed and what to test next](docs/blu-ray.md#quartet-01-physical-result). Do not repeat this master expecting 3D.
 
 ## Dual-purpose first print
 
@@ -12,7 +12,7 @@ In the **AI-chan Quartet** concept, the portraits are the keepsake and the celes
 
 [How to read the marks](docs/blu-ray.md#dual-purpose-first-print) · [Reproduce the artwork](quartet/README.md)
 
-**Design study, not a physical result.** This is the first *artwork* disc after calibration, not a way to skip calibration. The current preview generates the portraits and decorative rings, not the diagnostic overlay or encoded test patterns. The simulation follows the [BD Full Parallax method](https://cartelet0423.github.io/BD_Full_Parallax/) (§§9–20).
+**Illustration, not a photograph.** The diagnostics helped separate visible alignment from the failed depth effect. [Plate generation](docs/plate.md) includes the marks; [master assembly](docs/master.md) produces experimental user-sector data. Neither proves optical performance. The design draws on the [BD Full Parallax method](https://cartelet0423.github.io/BD_Full_Parallax/).
 
 ## Start here
 
@@ -22,11 +22,11 @@ In the **AI-chan Quartet** concept, the portraits are the keepsake and the celes
 | Calibrate a DVD, generate a grid, then make a visible data-side picture | [DVD workflow](docs/dvd.md) | External disc-probe checkout, DVD writer and matching blanks |
 | Understand BD-R calibration, measure an existing calibration disc and check what still blocks full parallax | [Blu-ray workflow](docs/blu-ray.md) | BD writer for physical work; no drive needed for simulation |
 
-**Do not run the hardware sections as a batch script.** A DVD picture, a BD-R calibration target and a full-parallax optical recording are different outputs. Only the external tools in the media guides perform physical writes.
+**Do not run the hardware sections as a batch script.** A DVD picture, a BD-R calibration target and a full-parallax optical recording are different outputs. The separate hardware tools, including `tools/burn`, can write physical media.
 
 ## Quick start
 
-This prototype does **not** burn discs. The [quartet example](quartet/README.md) uses color, depth and normal maps to lay out four portraits and preview geometric parallax. The optical solver independently tests small regions in monochrome. See the [recording probe](tools/reference/README.md) for the separate Blu-ray encoding experiment.
+The quick start does **not** burn discs. The [quartet example](quartet/README.md) uses color, depth and normal maps to lay out four portraits and preview geometric parallax. The optical solver independently tests small regions in monochrome. See the [recording probe](tools/reference/README.md) for the separate Blu-ray encoding experiment.
 
 [View the current color layout without the proposed test marks](examples/quartet/layout.webp)
 

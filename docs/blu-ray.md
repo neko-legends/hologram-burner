@@ -1,6 +1,6 @@
 # Blu-ray: calibration, simulation and physical tests
 
-**The only physical BD image described here that we have actually recorded is a calibration target.** There is no command in this repository to make a full-disc, full-parallax AI-chan image yet. Do not burn a preview, a data DVD image, an `.npz`, a mask mosaic, an earlier calibration ISO or a normal filesystem containing those files in its place.
+**The first quartet BD-R failed to show visible depth.** The [physical result](#quartet-01-physical-result) is a negative result, not a working print recipe. Do not burn a preview, a data DVD image, an `.npz`, a mask mosaic, an earlier calibration ISO or a normal filesystem containing those files in its place.
 
 ## What each stage proves
 
@@ -10,7 +10,7 @@
 | Binary optical simulation | Local grating masks tested with a Fourier calculation on held-out angles | Physical marks, full-area continuity and measured efficiency |
 | [Recording-unit probe](../tools/reference/README.md) | Whether specific source bits survive an external reference encoder | Whether their physical spectra are distinguishable through a drive, media and light source |
 | Spiral calibration | Where sectors are likely to land | Accuracy outside sampled intervals and across a different batch |
-| Physical test | Requires a real image and a near/far or tilt comparison | No such result exists for this quartet yet |
+| Physical test | Visible control marks but blurry artwork; no depth reported over the angles tried | Optical transfer, directional contrast and the dominant failure mechanism |
 
 The [published full-parallax method](https://cartelet0423.github.io/BD_Full_Parallax/) uses small directional patches called hogels. The design example uses 537 tangential samples at 5T and four bands of 144 tracks per hogel. `T` is a channel bit length, not a sector size. A binary envelope is **not** a mark stream. The writer accepts 2,048-byte user sectors, grouped in 32-sector recording units. EDC, scrambling, parity, interleaving, BIS, DC control, 17PP and synchronization constrain what can be written. Full-color reproduction is a different problem from angular luminance.
 
@@ -98,7 +98,7 @@ The drive may take time to settle. For a no-device parser and workflow check, su
 
 ## Dual-purpose first print
 
-**Proposed experiment:** put known test features in the margins of the first artwork disc. The aim is to keep something worth looking at even if the test reveals a problem. The [illustrated concept](../examples/quartet/first-print.webp) is a mockup, not an image to write to a drive. The existing layout generator does not encode these controls.
+The first artwork disc put test features between the portraits. The [illustrated concept](../examples/quartet/first-print.webp) is a mockup, not an image to write to a drive. [Plate generation](plate.md) adds the controls to the base layout.
 
 | Design element | What to look for | What it could tell you |
 |---|---|---|
@@ -116,13 +116,19 @@ A single-view test is useful for registration and contrast, but is **not** a ful
 
 [Disc Image Studio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/blob/8c29ae93d5a6785f5a754b7e3d4491d6cc2e4e1b/docs/README.en.md) supports conventional single-layer BD designs. Choose Blu-ray, check the imported scale and first data radius, place a high-contrast test grid with an orientation marker in the validated area, and inspect the export preview. Preserve the expected grid and compare inner, middle and outer spokes on the physical disc under a small, fixed light. A wrong angle or invisible pattern requires diagnosis before any further write. This is a separate artifact and a separate decision to use a blank.
 
-## What remains before a quartet burn
+## Quartet 01 physical result
 
-Our exploratory LG BH12NS30 / VERBAT-IMe run fit 23.98550 mm and 0.319717 µm assuming T = 74.5 nm. Nine angular points left an **11.759 mm unsampled gap**, an inconclusive state check and no grid-validated speed. The example layout occupies roughly 26.52–55.78 mm. These values are inputs for experiments, **not a burn preset**.
+2026-12-14, LG BH12NS30 / VERBAT-IMe single-layer BD-R, 12,200,000 sectors, unspared, plate exposure 0.5. Master SHA-256 `2ed5dd8c79449c9816a7d0e3faa844ab115c3b2276a0b9ef519880739f1a1b16`. The later verification matched 53/53 sampled sectors. This is not exhaustive data verification or an optical test. The fresh 48-rung calibration covered 24.00–57.93 mm as one interval (2.057 mm largest sample gap, 0.245° residual RMS); the state check remained inconclusive and the read speed unvalidated. Visible spokes cannot prove micrometre-scale track registration.
+
+**Observation:** the viewer reported no visible depth at any angle tried. In the supplied photograph some spokes, ticks and the flat star are sharp; the portraits and a star intended to appear 6 mm behind the surface are diffuse. The photograph resembles the fraction of HIGH cells per tile, especially around that star. This is consistent with a static density image but does not identify the cause. The actual light geometry and angular response were not measured.
+
+**Gap in the experiment:** we tested the [encoder](spectrum.md) and [binary masks](plate.md) separately. We did not establish that the writer and recording layer turn those patterns into directional light. The first-print model treats the tracks within each subaperture as coherent, without a calibrated mark-edge response, encoded background or partial-coherence term. See [§14](https://cartelet0423.github.io/BD_Full_Parallax/#s14) and [§20](https://cartelet0423.github.io/BD_Full_Parallax/#s20). A transition-density peak alone is not a measured diffraction order.
+
+## Before another artwork experiment
+
+Follow the author's [small experiments first](https://cartelet0423.github.io/BD_Full_Parallax/#reproduce). Test along-track and cross-track gratings separately against equal-density scrambled controls. Then try two high-contrast symbols selected by horizontal motion and a separate pair selected by vertical motion. Keep a flat control in frame. Require repeatable independent changes of **which symbol is visible**, not just rainbow or brightness changes. A reduced-depth or 2D image is not a pass.
 
 1. Validate placement over the active area with the same calibration disc. If a new grid or contrast coupon is needed, specify that separate experiment and get its own approval.
-2. Establish a HIGH/LOW pattern pair with measured optical contrast. The one-strip probe showed source-bit agreement but did not prove useful contrast. Validate known carriers in both axes, with a fixed source and camera and no glare.
+2. Establish a HIGH/LOW pattern pair with measured optical contrast. The [compensated master](master.md) improved the transition pattern in parity regions but did not establish optical contrast. Validate known carriers in both axes, with a fixed source and camera and no glare.
 3. Check held-out angular response, registration, source/pupil sampling convergence and false depth on flat controls. The example design uses a 3 mm emitter about 109.7 mm above the axis and a 4 mm pupil 530 mm away. This is not a promise of what a handheld flash will show.
-4. Implement seamless spiral coverage, predicted physical channel response, valid full-sector conversion and independent decoding, including boundaries and redundancy. Confirm sector count, first/last LBA, closure margin, file digest, and mapping. Only then is a physical artwork experiment meaningful.
-
-No command in this repository currently completes step 4. A normal data-disc burn of these pictures will only store files; it cannot substitute for the optical experiment.
+4. Recheck boundaries, redundancy, independent decoding, sector count, first/last LBA, closure margin, file digest and mapping. The [offline master verifier](master.md) uses a software reference and sampled units. It does not measure the physical marks.
