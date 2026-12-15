@@ -37,6 +37,7 @@ In the **AI-chan Quartet** concept, the portraits are the keepsake and the celes
 | Build the software, preview your own artwork, run the optical tests and optional recording probe | [Build and verify](docs/build.md) | Computer only |
 | Calibrate a DVD, generate a grid, then make a visible data-side picture | [DVD workflow](docs/dvd.md) | External disc-probe checkout, DVD writer and matching blanks |
 | Understand BD-R calibration, measure an existing calibration disc and check what still blocks full parallax | [Blu-ray workflow](docs/blu-ray.md) | BD writer for physical work; no drive needed for simulation |
+| Design native-pit (`6T–16T`) side-lit binocular 3D stereo & RGB iridescent BD-R masters with active 17PP DC lock | [Compass VI specification](docs/compass06.md) | Computer for synthesis & verification; BD writer only after approval |
 
 **Do not run the hardware sections as a batch script.** A DVD picture, a BD-R calibration target and a full-parallax optical recording are different outputs. The separate hardware tools, including `tools/burn`, can write physical media.
 
