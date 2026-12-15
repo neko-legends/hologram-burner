@@ -19,7 +19,6 @@ import scipy
 from PIL import Image, ImageDraw, ImageFont
 
 from hologram import bulk, optics
-from quartet import plate
 
 D = 530.0
 SHIFT = D * math.tan(math.radians(5))
@@ -137,6 +136,8 @@ def balanced(phase):
 
 
 def tile(grid, b, j, point):
+    from quartet import plate
+
     panel, lit = layout(*point)
     m = grid.model(b)
     shape = (m.bands, m.tracks, m.samples)
@@ -255,6 +256,8 @@ def key(grid, out):
 
 
 def generate(grid, out, first, count):
+    from quartet import plate
+
     config = dict(version=1, **asdict(grid), first_turn=grid.turn(first), bands=count)
     rows = plate.resume(out, config, grid, first)
     for i in range(len(rows), count):
@@ -275,6 +278,8 @@ def generate(grid, out, first, count):
 
 
 def main():
+    from quartet import plate
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fit", type=Path)
     parser.add_argument("out", type=Path)
