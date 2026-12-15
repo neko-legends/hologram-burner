@@ -4,4 +4,4 @@ Portraits adapted from AI Girls 3D by Manny / ningfangtianwai-pixel
 https://github.com/ningfangtianwai-pixel/ai-girls-3d
 Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
 
-Adaptations by Neko Legends: new compositions, poses, color artwork, estimated depth and normal maps. These sets are cut from the same Quartet sheets as the Compass studies. Lightdesk uses aligned, isolated silhouettes with transparent backgrounds, depth range adjustment and edge extension for preview, not the physical print rasters. No endorsement implied.
+Adaptations by Neko Legends: new compositions, poses, color artwork, estimated depth and normal maps. These sets are cut from the same Quartet sheets as the Compass studies. Lightdesk uses aligned, isolated silhouettes with transparent backgrounds, depth range adjustment, softened depth steps and edge extension for preview, not the physical print rasters. No endorsement implied.

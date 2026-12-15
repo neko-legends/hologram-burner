@@ -2,6 +2,14 @@
 
 **Experimental Blu-ray light-field lab.** The first AI-chan Quartet BD-R was recorded and readable, but **failed the optical test**: blurry portraits and no visible parallax. The [Compass 02 diagnostic](docs/blu-ray.md#compass-02-physical-result) also failed to demonstrate switching: strokes from opposite views were visible together. [Test requirements before more artwork](docs/blu-ray.md#before-another-artwork-experiment). Do not repeat either master expecting 3D.
 
+## Lightdesk · interactive Three.js preview
+
+Drop a color image, a depth map and a normal map into [Lightdesk](studio/README.md). Drag to orbit the relief. Then hold the camera still and move the gold light to see how the normals affect the shading. Compare with the flat original or save the view as a PNG.
+
+[![Lightdesk preview of Silver Dragon, with three input maps, orbit controls and a point light](studio/lightdesk.webp)](studio/README.md)
+
+With Node 24 and npm, run `cd studio && npm ci && npm run dev` from the repository root. Open the local URL it prints. Try either included portrait or drop `color.png`, `depth.png` and `normal.png` together from `proof/maps/` after the Python quick start. Files stay in your browser. **This previews surface relief, not optical playback.** No drive is required or accessed.
+
 ## Dual-purpose first print
 
 What if the first artwork you put on a disc could also tell you how to improve the next one?
