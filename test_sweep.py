@@ -124,6 +124,8 @@ def test_bad_quality(images):
 
     base = images["L"]
     rejected(render("L", controls=False))
+    # At 4 px the interiors are still clean; only the fixed edge probes fail.
+    assert rejected(np.roll(base, 4, axis=1)) == "fixed edge drift or blur"
     rejected(np.roll(base, 5, axis=1))
     rejected(np.roll(base, 5, axis=0))
     rejected(base[:500])
@@ -138,6 +140,25 @@ def test_bad_quality(images):
         glare = base.copy()
         glare[245:260, 340:350] = color
         rejected(glare)
+
+
+def test_without_opencv():
+    # Fresh interpreter: other tests may already have loaded cv2 or the writer.
+    script = """
+import runpy, sys
+sys.modules['cv2'] = None
+from test_sweep import H, measure, render
+assert measure(render('L'), H, 0, 'L')['quality'] == 'ok'
+assert 'quartet.plate' not in sys.modules
+sys.argv = ['tools.sweep', 'video.avi', 'anchors.json', 'result.json']
+runpy.run_module('tools.sweep', run_name='__main__')
+"""
+    proc = subprocess.run(
+        [sys.executable, "-B", "-c", script], check=False, capture_output=True, text=True
+    )
+    assert proc.returncode == 2, proc.stderr
+    assert "Optional OpenCV with FFmpeg required" in proc.stderr
+    assert "Traceback" not in proc.stderr
 
 
 def test_cli_video(tmp_path):
