@@ -1,0 +1,12 @@
+{
+  "name": "lightdesk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "test": "node smoke.mjs"
+  },
+  "dependencies": { "three": "0.185.1" },
+  "devDependencies": { "playwright-core": "1.65.2", "vite": "8.3.8" }
+}
