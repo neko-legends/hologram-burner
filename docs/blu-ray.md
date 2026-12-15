@@ -134,6 +134,12 @@ A single-view test is useful for registration and contrast, but is **not** a ful
 
 **Offline revision only.** The [detuned background experiment](stealth.md) changes only the blank tiles in the two switch boxes. On all 5,949 tiles in the third quarter’s two boxes, the 1,561 lit tiles remained byte-identical; the new blank medians were 5.43% and 11.56%. The intended views still separate in a coherent mask simulation. If tracks act independently, the separation disappears. This is not a correction to the recorded disc, a change to the historical generator or clearance to write another disc.
 
+### Handheld video: no controlled pass through the target views
+
+A [one-phone simulation](phone.md) suggests sliding a level camera and its LED together about 8–9 mm either side of the center at a height of roughly 19 cm. On an ideal flat reflector the LED reflection is the midpoint of the LED and lens projected onto the surface. The practical landmarks are the **edges of the 15 mm center hole**, not the recording area. The reflection may disappear over the hole. A moving light is not equivalent to observing under a fixed source.
+
+The first 15.8 s handheld video is **inconclusive**. Both heads are visible in the same arrow box in several views. The cube outline appears, but motion relative to the fixed marks was not established. An exploratory glint tracker retained 223 of 474 frames with both a fit to the white hub rim and a compact bright spot. Even its closest tracked spot (10.46 s) was outside that rim. The other frames are unclassified, not negative samples. Tilt and exposure were uncontrolled; there were no defensible pairs of labeled endpoints for a switching measurement. No optical cause or successful encoding can be inferred from this clip.
+
 ## Before another artwork experiment
 
 Follow the author's [small experiments first](https://cartelet0423.github.io/BD_Full_Parallax/#reproduce). Test along-track and cross-track gratings separately against equal-density scrambled controls. Then try two high-contrast symbols selected by horizontal motion and a separate pair selected by vertical motion. Keep a flat control in frame. Require repeatable independent changes of **which symbol is visible**, not just rainbow or brightness changes. A reduced-depth or 2D image is not a pass.
