@@ -10,6 +10,14 @@ Drop a color image, a depth map and a normal map into [Lightdesk](studio/README.
 
 With Node 24 and npm, run `cd studio && npm ci && npm run dev` from the repository root. Open the local URL it prints. Try either included portrait or drop `color.png`, `depth.png` and `normal.png` together from `proof/maps/` after the Python quick start. Files stay in your browser. **This previews surface relief, not optical playback.** No drive is required or accessed.
 
+## Compass 04 · Silver Dragon (GPT)
+
+[![Digital design comparison: Silver Dragon framed by crescent moons and wings, with two enlarged portrait targets](examples/silver04/proof.webp)](docs/silver04.md)
+
+[Reproduce the offline plate](docs/silver04.md) · [Static frame mask](examples/silver04/frame.png)
+
+The first solo design places a 28 mm portrait above the hub. Each view has 49 choices of active area per site instead of a binary dot. The diagram shows **design values**, not measured shades or a photograph. This experiment uses three horizontal views, not full parallax.
+
 ## Dual-purpose first print
 
 What if the first artwork you put on a disc could also tell you how to improve the next one?
