@@ -140,6 +140,12 @@ A [one-phone simulation](phone.md) suggests sliding a level camera and its LED t
 
 The first 15.8 s handheld video is **inconclusive**. Both heads are visible in the same arrow box in several views. The cube outline appears, but motion relative to the fixed marks was not established. An exploratory glint tracker retained 223 of 474 frames with both a fit to the white hub rim and a compact bright spot. Even its closest tracked spot (10.46 s) was outside that rim. The other frames are unclassified, not negative samples. Tilt and exposure were uncontrolled; there were no defensible pairs of labeled endpoints for a switching measurement. No optical cause or successful encoding can be inferred from this clip.
 
+### The cage on all four cubes
+
+The viewer reports many bars on **every** cube. In a second 34.29 s handheld clip the three-pip quarter is especially legible. Aligning its 11 × 10 mm box to 220 × 200 pixels at 17.98 s gives three bright right uprights near columns 176, 191 and 207, versus 175, 191 and 206 for the three intended views. The three rises are present before local contrast enhancement. These are selected, approximately aligned frames, not controlled viewpoints. The three-pip source pair is not a demonstrated winner.
+
+Each wireframe has four uprights. With no view selection the three projections can contribute **twelve** uprights, some overlapping. There is a way to expose the cage in the saved pattern without evaluating a single viewing ray. See the [four-quarter texture audit](cage.md) and the [east-only mirror experiment](mirror.md). Neither changed the disc or established parallax.
+
 ## Before another artwork experiment
 
 Follow the author's [small experiments first](https://cartelet0423.github.io/BD_Full_Parallax/#reproduce). Test along-track and cross-track gratings separately against equal-density scrambled controls. Then try two high-contrast symbols selected by horizontal motion and a separate pair selected by vertical motion. Keep a flat control in frame. Require repeatable independent changes of **which symbol is visible**, not just rainbow or brightness changes. A reduced-depth or 2D image is not a pass.
