@@ -36,3 +36,13 @@ Compass V (`VERBAT-IMe` BD-R, centered lamp `110 mm` above the hub, `740 mm` vie
    - **6-Rung Unwarped Native-Pit Calibration Ladder:** Pure fixed physical periods `6.0T` (Dark), `9.0T` (Blue), `10.2T` (L-Stereo), `11.5T` (Green), `13.0T` (R-Stereo), and `14.8T` (Crimson) plus `0.25–0.75 mm` resolution ticks.
 3. **East & West Celestial Folded Dragon Wings & Rim Indexing:**
    - Engraved folded wings, crescents, stars, and cardinal degree ticks in native-pit `565 nm` / `12.5T` iridescent relief against the `6.00T` jet-black field.
+
+---
+
+## Hardware Recording & Verification (2026-12-15)
+
+- **Drive & Media:** `HL-DT-ST BD-RE BH12NS30` (`rev 1.00`), unformatted unspared `VERBAT-IMe` single-layer BD-R (`25 GB`), recorded with `growisofs -use-the-force-luke=spare:none -dvd-compat -speed=4 -Z /dev/sr0=user.bin` (`4.0×` CLV, `25m 11s`).
+- **Master:** `24,985,600,000` bytes (`12,200,000` sectors / `381,250` RUBs), SHA-256 `977cae2bc3ba743ff4d9b8465f76f4a4f5d9c06732e4c3cba5dbf05f9197c664`.
+- **Offline Certification:** `244/244` pytest checks + ASan/UBSan/TSan clean; `0` flips across all 16 drive DC-control variants on 97 sampled RUBs; `13/13` feature RUBs matched independent `.NET` `Probe.dll` ECC + `17PP` bit-for-bit; physical NRZI white-LED replay measured `29.6:1` Left / `34.1:1` Right star isolation and `99.59%` stereo depth direction (`r = 0.975`, `0.020 mm` MAE across `62,643` reciprocal matches).
+- **Post-Burn Disc Verification:** SCSI `DDS` confirmed `LBA 0 PSN = 0x100000`, `ISA0 = OSA = ISA1 = 0`, `defect_list_psn = 0`, `DFL` empty (`0` remapped clusters), `Track #1 = 12,200,000` sectors (`last_recorded_lba = 12,199,999`). Bit-exact readback passed `58/58` sampled sectors plus `16/16` whole RUBs (`512` sectors via `SCSI READ(12) FUA`).
+- **Physical Visual Inspection:** Confirmed bright, sharp visual playback directly on the recorded BD-R disc.

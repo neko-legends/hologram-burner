@@ -1,6 +1,21 @@
 # Hologram Burner — Neko light-field lab
 
-**Experimental Blu-ray light-field lab.** The first AI-chan Quartet BD-R was recorded and readable, but **failed the optical test**: blurry portraits and no visible parallax. The [Compass 02 diagnostic](docs/blu-ray.md#compass-02-physical-result) also failed to demonstrate switching: strokes from opposite views were visible together. [Test requirements before more artwork](docs/blu-ray.md#before-another-artwork-experiment). Do not repeat either master expecting 3D.
+**Native-pit Blu-ray (`BD-R`) hologram & iridescent grating lab**, pairing an active-DC-locked `17PP` Viterbi trellis synthesizer with an interactive Three.js 3D relief preview (**Lightdesk**) and unspared BD-R preflight/burn/verification tools.
+
+## Compass VI · Silver Dragon (Hardware-Verified)
+
+[![Compass VI — Silver Dragon: native-pit 17PP trellis binocular 3D (12 o'clock) and 5-color RGB iridescence (6 o'clock) on a 120 mm BD-R](examples/compass06/proof.webp)](docs/compass06.md)
+
+[Specification & optical bench](docs/compass06.md) · [Builder](quartet/compass06.py) · [17PP Viterbi trellis](hologram/trellis_channel.py) · [Unspared BD-R burn tool](tools/burn/README.md)
+
+Instead of fighting Blu-ray's DC-balance hardware with faint multi-micron carriers, **Compass VI** works directly inside the burner's native single-pit window (`6.0T–16.0T`, `0.45–1.19 µm`) using an active-DC-locked ISO/IEC 30190 `17PP` Viterbi trellis (`~94%` of the theoretical `2/π` square-wave diffraction amplitude) over a jet-black `6.00T` deep-UV dark field:
+
+- **12 o'clock — Stationary Binocular 3D Silver Dragon + 4 Optical Controls:** True opposing pinhole renders of the 255,886-triangle mesh (`~2.6 mm` physical disparity) with 3D ray-matched carriers (`9.5T–11.7T` Left Eye, `12.4T–15.4T` Right Eye), flanked by Left-only / Right-only diagnostic stars and Near / Far depth gems.
+- **6 o'clock — Simultaneous 5-Color RGB Crest + `6T–14.8T` Calibration Ladder:** Under the same stationary side light (without spinning the disc), the bottom medallion and title diffract Sapphire Blue (`462 nm`), Cyan (`496 nm`), Emerald (`534 nm`), Gold (`576 nm`), and Crimson (`624 nm`) alongside 6 unwarped physical pit-length swatches.
+- **Tabletop viewing setup:** Single white phone flashlight **19 cm left** of the center hole, **20 cm high**, aimed at the disc; eyes **35 cm** straight above the hub with Silver Dragon upright at **12 o'clock**.
+- **Physical burn & verification (2026-12-15):** Burned onto an unformatted, unspared `VERBAT-IMe` 25 GB BD-R on `HL-DT-ST BD-RE BH12NS30` (`rev 1.00`) at `4× CLV` (`12,200,000` sectors / `381,250` RUBs, `LBA 0 PSN = 0x100000`, `ISA0 = OSA = ISA1 = 0`, `DFL` empty, `58/58` sampled sectors + `16/16` whole RUBs via SCSI `READ(12) FUA` matched bit-for-bit; visually confirmed bright and crisp on the recorded disc).
+
+> *Historical note:* Earlier multi-micron carrier experiments (**AI-chan Quartet** and **Compass 02–05**) failed to deliver bright naked-eye parallax because Blu-ray DC control cancels primary pit-level modulation beyond `16T` ([blu-ray.md](docs/blu-ray.md#compass-02-physical-result), [compass05.md](docs/compass05.md)). Their builders and measurements remain in the repo for reference.
 
 ## Lightdesk · interactive Three.js preview
 
