@@ -6,7 +6,7 @@
 
 [![Compass VI — Silver Dragon: native-pit 17PP trellis binocular 3D (12 o'clock) and 5-color RGB iridescence (6 o'clock) on a 120 mm BD-R](examples/compass06/proof.webp)](docs/compass06.md)
 
-[Specification & optical bench](docs/compass06.md) · [Builder](quartet/compass06.py) · [17PP Viterbi trellis](hologram/trellis_channel.py) · [Unspared BD-R burn tool](tools/burn/README.md)
+[Specification & optical bench](docs/compass06.md) · [Lessons learned (read before burning)](docs/lessons-learned.md) · [Builder](quartet/compass06.py) · [17PP Viterbi trellis](hologram/trellis_channel.py) · [Unspared BD-R burn tool](tools/burn/README.md)
 
 Instead of fighting Blu-ray's DC-balance hardware with faint multi-micron carriers, **Compass VI** works directly inside the burner's native single-pit window (`6.0T–16.0T`, `0.45–1.19 µm`) using an active-DC-locked ISO/IEC 30190 `17PP` Viterbi trellis (`~94%` of the theoretical `2/π` square-wave diffraction amplitude) over a jet-black `6.00T` deep-UV dark field:
 
@@ -15,7 +15,11 @@ Instead of fighting Blu-ray's DC-balance hardware with faint multi-micron carrie
 - **Tabletop viewing setup:** Single white phone flashlight **19 cm left** of the center hole, **20 cm high**, aimed at the disc; eyes **35 cm** straight above the hub with Silver Dragon upright at **12 o'clock**.
 - **Physical burn & verification (2026-12-15):** Burned onto an unformatted, unspared `VERBAT-IMe` 25 GB BD-R on `HL-DT-ST BD-RE BH12NS30` (`rev 1.00`) at `4× CLV` (`12,200,000` sectors / `381,250` RUBs, `LBA 0 PSN = 0x100000`, `ISA0 = OSA = ISA1 = 0`, `DFL` empty, `58/58` sampled sectors + `16/16` whole RUBs via SCSI `READ(12) FUA` matched bit-for-bit; visually confirmed bright and crisp on the recorded disc).
 
-> *Historical note:* Earlier multi-micron carrier experiments (**AI-chan Quartet** and **Compass 02–05**) failed to deliver bright naked-eye parallax because Blu-ray DC control cancels primary pit-level modulation beyond `16T` ([blu-ray.md](docs/blu-ray.md#compass-02-physical-result), [compass05.md](docs/compass05.md)). Their builders and measurements remain in the repo for reference.
+| Real burned BD-R · 12 o'clock Silver Dragon | Real burned BD-R · 6 o'clock 5-Color Crest |
+|---|---|
+| ![Real unedited phone photograph of Compass VI Silver Dragon glowing on burned 25 GB Verbatim BD-R](examples/compass06/real-disc-dragon.webp) | ![Real unedited phone photograph of Compass VI 6 o'clock 5-color rainbow crest and SILVER DRAGON title on burned 25 GB Verbatim BD-R](examples/compass06/real-disc-crest.webp) |
+
+> *Don't repeat our dead ends:* Before burning blanks, read [Lessons Learned](docs/lessons-learned.md) — it documents why earlier multi-micron carrier experiments (**AI-chan Quartet** and **Compass 02–05**) failed under Blu-ray `17PP` DC control (`> 16T` cancellation, matte `47%–65%` duty clamping, CAV `--bd-zones` calibration traps, spare-area shifts, and co-located phone-flash pitfalls) and what made **Compass VI** work on the first burn. Their builders and measurements remain in the repo for reference.
 
 ## Lightdesk · interactive Three.js preview
 
@@ -53,6 +57,7 @@ In the **AI-chan Quartet** concept, the portraits are the keepsake and the celes
 | Calibrate a DVD, generate a grid, then make a visible data-side picture | [DVD workflow](docs/dvd.md) | External disc-probe checkout, DVD writer and matching blanks |
 | Understand BD-R calibration, measure an existing calibration disc and check what still blocks full parallax | [Blu-ray workflow](docs/blu-ray.md) | BD writer for physical work; no drive needed for simulation |
 | Design native-pit (`6T–16T`) side-lit binocular 3D stereo & RGB iridescent BD-R masters with active 17PP DC lock | [Compass VI specification](docs/compass06.md) | Computer for synthesis & verification; BD writer only after approval |
+| Avoid burning blanks on known optical, 17PP DC-control, CAV calibration, and `growisofs` traps | [Lessons learned](docs/lessons-learned.md) | Reading only (recommended first!) |
 
 **Do not run the hardware sections as a batch script.** A DVD picture, a BD-R calibration target and a full-parallax optical recording are different outputs. The separate hardware tools, including `tools/burn`, can write physical media.
 

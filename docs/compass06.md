@@ -45,4 +45,10 @@ Compass V (`VERBAT-IMe` BD-R, centered lamp `110 mm` above the hub, `740 mm` vie
 - **Master:** `24,985,600,000` bytes (`12,200,000` sectors / `381,250` RUBs), SHA-256 `977cae2bc3ba743ff4d9b8465f76f4a4f5d9c06732e4c3cba5dbf05f9197c664`.
 - **Offline Certification:** `244/244` pytest checks + ASan/UBSan/TSan clean; `0` flips across all 16 drive DC-control variants on 97 sampled RUBs; `13/13` feature RUBs matched independent `.NET` `Probe.dll` ECC + `17PP` bit-for-bit; physical NRZI white-LED replay measured `29.6:1` Left / `34.1:1` Right star isolation and `99.59%` stereo depth direction (`r = 0.975`, `0.020 mm` MAE across `62,643` reciprocal matches).
 - **Post-Burn Disc Verification:** SCSI `DDS` confirmed `LBA 0 PSN = 0x100000`, `ISA0 = OSA = ISA1 = 0`, `defect_list_psn = 0`, `DFL` empty (`0` remapped clusters), `Track #1 = 12,200,000` sectors (`last_recorded_lba = 12,199,999`). Bit-exact readback passed `58/58` sampled sectors plus `16/16` whole RUBs (`512` sectors via `SCSI READ(12) FUA`).
-- **Physical Visual Inspection:** Confirmed bright, sharp visual playback directly on the recorded BD-R disc.
+- **Physical Visual Inspection:** Confirmed bright, sharp visual playback directly on the recorded BD-R disc under a single stationary phone flashlight — including vivid emerald/magenta/cyan Silver Dragon diffraction, Left/Right eye diagnostic star switching, and the simultaneous 6 o'clock 5-color rainbow crest and title.
+
+| Real burned BD-R · 12 o'clock Silver Dragon | Real burned BD-R · 6 o'clock 5-Color Crest |
+|---|---|
+| ![Real phone photograph of Compass VI Silver Dragon on burned BD-R](../examples/compass06/real-disc-dragon.webp) | ![Real phone photograph of Compass VI 6 o'clock crest on burned BD-R](../examples/compass06/real-disc-crest.webp) |
+
+See also [Lessons Learned](lessons-learned.md) for the full breakdown of optical, `17PP` DC-control, CAV calibration, and unspared BD-R burning pitfalls gathered across Quartet 01 and Compass 02–VI.
